@@ -1,0 +1,192 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Radio Live | Aman Khanna</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --dark: #0f0f0f;
+            --bg: #f3f4f7;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            color: var(--dark);
+            padding-bottom: 180px;
+        }
+
+        /* --- Toggle Cross Animation --- */
+        .menu-btn { 
+            position: fixed; top: 20px; left: 20px; z-index: 10001; 
+            background: var(--primary); border: none; width: 45px; height: 45px; 
+            border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; gap: 5px; transition: 0.3s;
+            box-shadow: 0 8px 15px rgba(255, 107, 53, 0.3);
+        }
+        .menu-btn span { display: block; width: 22px; height: 3px; background: white; border-radius: 3px; transition: 0.4s; }
+        .menu-btn.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .menu-btn.active span:nth-child(2) { opacity: 0; }
+        .menu-btn.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+        /* --- Sidebar --- */
+        .sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100vh; background: white; z-index: 9999 !important; transition: 0.4s; padding: 100px 25px; box-sizing: border-box; }
+        .sidebar.active { left: 0; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 9998; display: none; }
+        .sidebar-overlay.active { display: block; }
+
+        header { background: var(--dark); color: white; text-align: center; padding: 60px 20px 100px; clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%); }
+        .search-container { max-width: 500px; margin: -50px auto 40px; padding: 0 20px; position: relative; z-index: 10; }
+        #search { width: 100%; padding: 18px 25px; border-radius: 50px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.08); font-size: 1em; outline: none; box-sizing: border-box; }
+
+        /* --- Grid Boxes UI --- */
+        #stations { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); 
+            gap: 20px; padding: 0 25px; max-width: 1200px; margin: 0 auto; 
+        }
+        .station { 
+            background: white; border-radius: 25px; padding: 15px; 
+            text-align: center; cursor: pointer; transition: 0.3s; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03); border: 2px solid transparent;
+        }
+        .station:hover { transform: translateY(-8px); border-color: var(--primary); }
+        .station img { width: 100%; aspect-ratio: 1/1; border-radius: 20px; object-fit: cover; margin-bottom: 12px; background: #eee; }
+        .station h3 { margin: 0; font-size: 0.9em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .station p { margin: 5px 0 0; color: var(--primary); font-size: 0.7em; font-weight: 600; letter-spacing: 1px; }
+
+        /* --- Player & Bass Animation --- */
+        .master-player { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 450px; background: #111; padding: 12px 20px; border-radius: 100px; display: flex; align-items: center; z-index: 10000; color: white; box-shadow: 0 15px 40px rgba(0,0,0,0.3); }
+        @keyframes rotateDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes bassPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); box-shadow: 0 0 15px var(--primary); } }
+        
+        .disc { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 2px solid #333; }
+        .playing .disc { animation: rotateDisc 5s linear infinite, bassPulse 0.8s ease-in-out infinite; border-color: var(--primary); }
+        
+        .player-info { flex-grow: 1; margin: 0 15px; overflow: hidden; }
+        #playing-name { font-weight: 600; font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .btn-play { background: var(--primary); border: none; width: 45px; height: 45px; border-radius: 50%; color: white; cursor: pointer; font-size: 1.1em; }
+
+        /* --- New Branding Footer --- */
+        footer { 
+            text-align: center; 
+            padding: 40px 20px; 
+            margin-top: 40px; 
+            background: white; 
+            border-top: 1px solid #eee;
+        }
+        .footer-brand { color: var(--primary); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+        .footer-cc { color: #888; font-size: 0.8em; font-weight: 600; }
+
+        @media (max-width: 400px) {
+            #stations { grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="menu-btn" id="menuToggle" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="sidebar-overlay" id="overlay" onclick="toggleMenu()"></div>
+    <div class="sidebar" id="sidebar">
+        <h2>Menu</h2>
+        <p>Aman Khanna Radio</p>
+        <hr>
+        <p style="font-size: 0.8em; color: #666;">Cc Limited</p>
+        <p style="font-size: 0.8em; color: #666;">Contact: amankhanna1020@gmail.com</p>
+    </div>
+
+    <header>
+        <h1>Indian Radio</h1>
+        <p>Premium Live 2025 DESIGNED BY AMAN KHANNA</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="search" placeholder="Search 20 stations..." onkeyup="filterStations()">
+    </div>
+
+    <div id="stations"></div>
+
+    <div class="master-player" id="playerBar">
+        <div class="disc"><img id="disc-art" src="https://cdn-icons-png.flaticon.com/512/26/26501.png" style="width:100%;height:100%;"></div>
+        <div class="player-info">
+            <div id="playing-name">Select Station</div>
+            <div id="playing-tag" style="color:var(--primary); font-size:0.7em;">OFFLINE</div>
+        </div>
+        <button class="btn-play" id="playBtn" onclick="togglePlay()">▶</button>
+    </div>
+
+    <audio id="player"></audio>
+
+    <footer>
+        <div class="footer-brand">Designed by Aman Khanna</div>
+        <div class="footer-cc">Cc Limited © 2025</div>
+    </footer>
+
+    <script>
+        const stations = [
+            { name: "Bollywood Gaane Purane", url: "https://stream-141.zeno.fm/6n6ewddtad0uv", tag: "RETRO", img: "https://mytuner.global.ssl.fastly.net/media/tvos_radios/ppqbgfej6skx.jpeg" },
+            { name: "Hits Of Bollywood", url: "https://stream-167.zeno.fm/8ty8szwpwfeuv", tag: "HITS", img: "https://onlineradiohub.com/wp-content/uploads/2023/11/mixify-radio.jpg" },
+            { name: "Bollywood 90s Radio", url: "https://stream-155.zeno.fm/rm4i9pdex3cuv", tag: "90S", img: "https://static.mytuner.mobi/media/tvos_radios/9fKKkfbJKE.png" },
+            { name: "Radio Retro Hindi", url: "https://stream-149.zeno.fm/v2zfmxef798uv", tag: "CLASSIC", img: "https://onlineradiohub.com/wp-content/uploads/2023/06/radio-retro-bollywood.jpg" },
+            { name: "Mirchi Top 20", url: "https://stream.zeno.fm/fwa762967uquv", tag: "TRENDS", img: "https://onlineradiohub.com/wp-content/uploads/2023/01/mirchi-top-20.jpg" },
+            { name: "Lata Mangeshkar Hits", url: "https://stream.zeno.fm/87v26y977uquv", tag: "LEGEND", img: "https://a10.gaanacdn.com/gn_img/albums/D0mRGv306K/0mRGq6YV30/size_l.jpg" },
+            { name: "Kishore Kumar Radio", url: "https://stream.zeno.fm/66w7v26y7uquv", tag: "LEGEND", img: "https://a10.gaanacdn.com/gn_img/albums/7rK9873W6y/rK9878pDW6/size_l.jpg" },
+            { name: "Arijit Singh Soul", url: "https://stream.zeno.fm/8ty8szwpwfeuv", tag: "LOVE", img: "https://a10.gaanacdn.com/gn_img/artists/019W6433dw/19W6433dw/size_l_1718872160.jpg" },
+            { name: "Radio City Hindi", url: "https://prclive4.listenon.in/Hindi", tag: "DESI", img: "https://radiosindia.com/images/radiocityhindi.jpg" },
+            { name: "Mohammed Rafi Hits", url: "https://stream.zeno.fm/fwa762967uquv", tag: "GOLD", img: "https://a10.gaanacdn.com/gn_img/albums/zLqv763Rb1/Lqv7VvX3Rb/size_l.jpg" },
+            { name: "Hungama Bollywood", url: "https://stream-155.zeno.fm/143d7gty24zuv", tag: "POP", img: "https://onlineradiohub.com/wp-content/uploads/2023/02/bollywood-dilse.jpg" },
+            { name: "Sufi Experience", url: "https://stream.zeno.fm/fwa762967uquv", tag: "SUFI", img: "https://a10.gaanacdn.com/gn_img/albums/YoEWl03X6Z/oEWlkz43X6/size_l.jpg" },
+            { name: "Bollywood Dance Party", url: "http://2.mystreaming.net:80/uber/bollywooddance/icecast.audio", tag: "CLUB", img: "https://radiosindia.com/images/bollywoodradios.jpg" },
+            { name: "New Hits 2025", url: "https://stream-166.zeno.fm/rqqps6cbe3quv", tag: "LATEST", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_6uY64oUv5fA0qI7fBfU67v6-Xy-zV7Kk_A&s" },
+            { name: "Bhakti Sagar", url: "https://stream.zeno.fm/fwa762967uquv", tag: "DEVOTION", img: "https://a10.gaanacdn.com/gn_img/albums/98j43v33OM/8j43pP03OM/size_l.jpg" },
+            { name: "Punjabi Radio", url: "https://stream.zeno.fm/fwa762967uquv", tag: "PUNJABI", img: "https://a10.gaanacdn.com/gn_img/albums/7rK9873W6y/rK9878pDW6/size_l.jpg" },
+            { name: "Classic Ghazals", url: "https://stream.zeno.fm/fwa762967uquv", tag: "SOUL", img: "https://a10.gaanacdn.com/gn_img/albums/8rL7aM3Zmo/rL7aAn43Zm/size_l.jpg" },
+            { name: "Radio City Punjabi", url: "https://prclive4.listenon.in/Punjabi", tag: "BEATS", img: "https://radiosindia.com/images/radiocitypunjabi.jpg" },
+            { name: "Asha Bhosle Hits", url: "https://stream.zeno.fm/87v26y977uquv", tag: "DIVA", img: "https://a10.gaanacdn.com/gn_img/albums/D0mRGv306K/0mRGq6YV30/size_l.jpg" },
+            { name: "Sad Melodies", url: "https://stream.zeno.fm/1f7931e77uquv", tag: "FEEL", img: "https://a10.gaanacdn.com/gn_img/albums/V0mRG6W36D/mRG6k0V36D/size_l.jpg" }
+        ];
+
+        const audio = document.getElementById('player');
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+            document.getElementById('menuToggle').classList.toggle('active');
+        }
+
+        function render(list) {
+            const container = document.getElementById('stations');
+            container.innerHTML = '';
+            list.forEach(st => {
+                const div = document.createElement('div');
+                div.className = 'station';
+                div.innerHTML = `<img src="${st.img}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/26/26501.png'"><h3>${st.name}</h3><p>${st.tag}</p>`;
+                div.onclick = () => {
+                    document.getElementById('playing-name').textContent = st.name;
+                    document.getElementById('playing-tag').textContent = "CONNECTING...";
+                    document.getElementById('disc-art').src = st.img;
+                    audio.src = st.url; audio.play();
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function filterStations() {
+            const term = document.getElementById('search').value.toLowerCase();
+            render(stations.filter(s => s.name.toLowerCase().includes(term)));
+        }
+
+        audio.onplaying = () => { document.getElementById('playing-tag').textContent = "LIVE NOW"; document.getElementById('playBtn').textContent = '⏸'; document.getElementById('playerBar').classList.add('playing'); };
+        audio.onpause = () => { document.getElementById('playBtn').textContent = '▶'; document.getElementById('playerBar').classList.remove('playing'); };
+        function togglePlay() { audio.paused ? audio.play() : audio.pause(); }
+
+        render(stations);
+    </script>
+</body>
+</html>
